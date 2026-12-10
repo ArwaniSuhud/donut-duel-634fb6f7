@@ -22,11 +22,25 @@ Glaze: 60 g brown butter, 120 g icing sugar, 2 tbsp maple syrup, 2 tbsp milk, pi
 
 OUTPUT_PATH = "/output/entry.txt"
 
+# Gate: the one-liner must be 1-1000 characters. Validate before writing so
+# a future recipe edit that breaks the gate fails loudly here instead of
+# producing a rejected entry file.
+MIN_LENGTH = 1
+MAX_LENGTH = 1000
+
 
 def main() -> None:
+    # Explicit UTF-8: the recipe contains non-ASCII (°, é-free but °C) so
+    # never rely on the locale default encoding when writing the entry.
+    text = RECIPE.encode("utf-8").decode("utf-8")
+    if not MIN_LENGTH <= len(text) <= MAX_LENGTH:
+        raise ValueError(
+            f"entry must be {MIN_LENGTH}-{MAX_LENGTH} characters, "
+            f"got {len(text)}"
+        )
     os.makedirs("/output", exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
-        f.write(RECIPE)
+        f.write(text)
     os.chmod(OUTPUT_PATH, 0o644)
 
 
